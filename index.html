@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Digital School - لوحة تحكم إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0d253f;
+      --navy-2: #163a63;
+      --blue: #1d63b8;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #102033;
+      --muted: #607288;
+      --border: #dce4ef;
+      --danger: #c62828;
+      --success: #1b7f46;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Cairo", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* شاشة تسجيل الدخول */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .auth-card h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .auth-card p.subtitle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .form-group {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafd;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .form-group input:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .btn-google {
+      background: #fff;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      font-size: 0.88rem;
+    }
+
+    .auth-links button {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 22px;
+    }
+
+    .status-msg.error { color: var(--danger); }
+    .status-msg.success { color: var(--success); }
+
+    /* لوحة التحكم */
+    .dashboard-wrapper {
+      display: none;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .topbar-brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .role-badge {
+      background: var(--blue);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .dash-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-card h3 {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-card .num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: var(--bg);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: #e6eef9;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="authSection" class="auth-wrapper">
+    <div class="auth-card">
+      <h1>Our Digital School</h1>
+      <p class="subtitle">لوحة تحكم إدارة المدارس — الدخول للمدير والسكرتير والمشرف والأخصائي</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" placeholder="example@school.edu.eg" required />
+        </div>
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <input type="password" id="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+      </form>
+
+      <button type="button" id="googleLoginBtn" class="btn btn-google">
+        الدخول بحساب جوجل (Google)
+      </button>
+
+      <div class="auth-links">
+        <button type="button" id="forgotBtn">نسيت كلمة السر؟</button>
+        <button type="button" id="demoBtn">معاينة تجريبية سريعة</button>
+      </div>
+
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div id="dashboardSection" class="dashboard-wrapper">
+    <header class="topbar">
+      <div class="topbar-brand">Our Digital School</div>
+      <div class="topbar-user">
+        <span id="userEmailLabel"></span>
+        <span id="userRoleBadge" class="role-badge">super_admin</span>
+        <button type="button" id="logoutBtn" class="btn-logout">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="dash-content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>إجمالي الطلاب</h3>
+          <div class="num">420</div>
+        </div>
+        <div class="stat-card">
+          <h3>المعلمون</h3>
+          <div class="num">34</div>
+        </div>
+        <div class="stat-card">
+          <h3>الفصول الدراسية</h3>
+          <div class="num">18</div>
+        </div>
+        <div class="stat-card">
+          <h3>نسبة الحضور اليوم</h3>
+          <div class="num">96%</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>الإدارة السريعة</h2>
+        <div class="quick-actions">
+          <button class="action-btn" type="button">إدارة الطلاب</button>
+          <button class="action-btn" type="button">إدارة المعلمين</button>
+          <button class="action-btn" type="button">دفتر التقييمات</button>
+          <button class="action-btn" type="button">جدول التقييمات</button>
+          <button class="action-btn" type="button">إشعارات الحضور</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase SDK v10 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      sendPasswordResetEmail,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ضع بيانات مشروعك من Firebase Console هنا
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const SUPER_ADMIN_EMAIL = "mazn23895@gmail.com";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const authSection = document.getElementById("authSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const statusMsg = document.getElementById("statusMsg");
+    const userEmailLabel = document.getElementById("userEmailLabel");
+    const userRoleBadge = document.getElementById("userRoleBadge");
+
+    function showStatus(text, type = "error") {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg ${type}`;
+    }
+
+    function openDashboard(email, role) {
+      authSection.style.display = "none";
+      dashboardSection.style.display = "block";
+      userEmailLabel.textContent = email;
+      userRoleBadge.textContent = role;
+    }
+
+    function openAuth() {
+      dashboardSection.style.display = "none";
+      authSection.style.display = "flex";
+    }
+
+    async function verifyUserRole(user) {
+      const email = (user.email || "").toLowerCase();
+
+      // منح صلاحية المدير العام تلقائيًا لحسابك
+      if (email === SUPER_ADMIN_EMAIL.toLowerCase()) {
+        try {
+          await setDoc(doc(db, "users", user.uid), {
+            email: user.email,
+            role: "super_admin"
+          }, { merge: true });
+        } catch (e) {
+          console.warn("تم الدخول كمدير عام (تعذر تحديث Firestore):", e);
+        }
+        openDashboard(user.email, "super_admin");
+        return;
+      }
+
+      // التحقق من باقي المستخدمين في Firestore
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists() && snap.data().role) {
+          openDashboard(user.email, snap.data().role);
+        } else {
+          showStatus("حسابك غير مرتبط بدور إداري في النظام.");
+          await signOut(auth);
+        }
+      } catch (err) {
+        showStatus("تعذر التحقق من الصلاحيات. تأكد من قواعد Firestore.");
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        verifyUserRole(user);
+      } else {
+        openAuth();
+      }
+    });
+
+    // الدخول بالبريد وكلمة المرور
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showStatus("جاري تسجيل الدخول...", "success");
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        showStatus("بيانات الدخول غير صحيحة أو الحساب غير مفعل.");
+      }
+    });
+
+    // الدخول بحساب جوجل باستخدام Popup
+    document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+      showStatus("جاري فتح نافذة جوجل...", "success");
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        showStatus("تعذر تسجيل الدخول عبر جوجل: " + err.code);
+      }
+    });
+
+    // نسيت كلمة السر
+    document.getElementById("forgotBtn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      if (!email) {
+        showStatus("اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة السر.");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showStatus("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك.", "success");
+      } catch (err) {
+        showStatus("تعذر إرسال الرابط. تأكد من صحة البريد.");
+      }
+    });
+
+    // معاينة تجريبية سريعة
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      openDashboard("demo@school.edu.eg", "معاينة تجريبية");
+    });
+
+    // تسجيل الخروج
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      openAuth();
+      showStatus("");
+    });
+  </script>
+</body>
+</html>
